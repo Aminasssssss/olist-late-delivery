@@ -1,65 +1,62 @@
-# Late Delivery Risk Prediction at Order Time
+# Late Delivery Risk Prediction at Order Time (Olist Brazilian E-Commerce)
 
-Data Mining final project, Kazakh-British Technical University, December 2026.
+Data Mining, Final Project. Project type: classification.
 
-**Team:** Amina Zhumatayeva (lead), Adilet Temirkhan, Azat Bertayev
+Team: see `CONTRIBUTIONS.md`
 
 ## Problem
-When a customer places an order on the Olist marketplace, they see a promised delivery date. 6.8% of delivered orders arrive after that date, and these orders get an average review of 2.3 stars instead of 4.3. The goal is a classification model that, **at the moment the order is placed**, ranks orders by their risk of being late, so that the operations team can act before the delay happens.
+On Olist, a Brazilian marketplace, the customer sees an estimated delivery date at checkout. 0.0679 of delivered orders arrive after this date, and these orders get much lower review scores. The project builds a classification model that estimates, at the moment the order is placed, the risk that the order will be late, using only information available at that moment.
 
-- **Project type:** binary classification, target `is_late` (6.8% positive)
-- **Dataset:** [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), nine relational tables, about 100,000 orders from 2016 to 2018
+## Dataset
+Brazilian E-Commerce Public Dataset by Olist: https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce
+
+9 tables, about 100000 orders from 2016 to 2018. After preprocessing: 96203 delivered orders (purchases from 2017-01 to 2018-08), 26 raw features known at purchase, target `is_late`.
 
 ## Setup
-Python 3.10 or newer.
+Python 3.11 or newer. The versions in `requirements.txt` are the ones the notebooks were run with, so the numbers in the outputs can be reproduced exactly.
 
 ```bash
-git clone https://github.com/Aminasssssss/olist-late-delivery.git
-cd olist-late-delivery
-python3 -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
+python -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-On macOS XGBoost also needs the OpenMP library: `brew install libomp`.
+On Windows the second line is `.venv\Scripts\activate`.
 
-Download the dataset from Kaggle, put the nine CSV files into `data/raw/` and check them:
+Download the dataset from Kaggle and put the 9 CSV files into `data/raw/`:
 
-```bash
-python -m src.check_data
-python -m pytest
+```
+olist_customers_dataset.csv
+olist_geolocation_dataset.csv
+olist_order_items_dataset.csv
+olist_order_payments_dataset.csv
+olist_order_reviews_dataset.csv
+olist_orders_dataset.csv
+olist_products_dataset.csv
+olist_sellers_dataset.csv
+product_category_name_translation.csv
 ```
 
-## Project rules
-Everyone imports these from `src/config.py` instead of writing their own values. The reasons are in `notebooks/00_project_scoping.ipynb`.
+## Run order
+Open the notebooks from the `notebooks/` folder and run them in this order. Each notebook saves the input for the next one.
 
-| Decision | Value |
-|---|---|
-| Prediction moment | order placement; anything that happens later is not a feature |
-| Target | delivered on a calendar day after the promised date |
-| Study window | January 2017 to August 2018, delivered orders only |
-| Train / validation / test | 2017 / January-April 2018 / May-August 2018 |
-| Main metric | PR-AUC, compared with the no-skill level of the same period |
-| Random seed | 42 |
+1. `01_data_preparation_and_eda.ipynb`: problem definition, dataset description, preprocessing, EDA, ANOVA with pairwise comparisons and chi-square. Saves `data/processed/orders.csv`.
+2. `02_feature_engineering.ipynb`: time-based split, new features, feature selection, log transform, PCA. Saves `data/processed/features.csv` and `data/processed/selected_features.json`.
+3. `03_modeling_and_evaluation.ipynb`: baselines, five tuned models, class imbalance, overfitting check, final model, threshold, test evaluation, feature importance, error analysis, answers to the research questions. Takes about 50 minutes on a laptop.
 
-All choices (features, models, thresholds) are made on train and validation. The test period is used once, at the end.
-
-## How we work
-1. Take a branch from the latest `main`, for example `part-a-eda`.
-2. Commit small steps from your own GitHub account.
-3. Run the notebooks you changed from top to bottom, then `python -m pytest`.
-4. Open a pull request. Another team member reviews it before the merge.
-
-## Structure
+## File structure
 ```
 olist-late-delivery/
-├── data/raw/            Kaggle CSV files (not in git)
-├── data/processed/      tables created by the notebooks (not in git)
-├── notebooks/
-│   └── 00_project_scoping.ipynb   target, study window, split, risks
-├── reports/figures/     figures saved by the notebooks
-├── src/
-│   ├── config.py        paths, study window, split, seed
-│   └── check_data.py    checks that the raw files are complete and consistent
-└── tests/
+    README.md
+    CONTRIBUTIONS.md
+    requirements.txt
+    data/
+        raw/                 Kaggle CSV files (not in the repository)
+        processed/           files created by notebooks 01 and 02
+    notebooks/
+        01_data_preparation_and_eda.ipynb
+        02_feature_engineering.ipynb
+        03_modeling_and_evaluation.ipynb
+    reports/
+        figures/             figures copied by hand from the notebook outputs for the report and slides
 ```
