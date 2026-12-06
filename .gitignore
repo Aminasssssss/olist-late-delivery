@@ -1,10 +1,7 @@
 .venv/
 __pycache__/
-*.pyc
-.pytest_cache/
 .ipynb_checkpoints/
 .DS_Store
-
-# Data is downloaded from Kaggle, see README
 data/raw/*.csv
-data/processed/*.pkl
+data/processed/*.csv
+data/processed/*.json
