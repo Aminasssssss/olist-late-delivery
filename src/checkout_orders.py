@@ -18,9 +18,12 @@ def checkout_orders():
         orders[column] = pd.to_datetime(orders[column])
     purchase = orders["order_purchase_timestamp"]
     in_window = purchase.between(config.STUDY_START, config.STUDY_END, inclusive="left")
-    delivered = orders["order_status"].eq("delivered") & orders[dates[1]].notna()
+    has_arrival = orders["order_delivered_customer_date"].notna()
+    delivered = orders["order_status"].eq("delivered") & has_arrival
     orders = orders.loc[in_window & delivered, ["order_id", "customer_id", *dates]].copy()
-    delay = orders[dates[1]].dt.normalize() - orders[dates[2]].dt.normalize()
+    arrival = orders["order_delivered_customer_date"].dt.normalize()
+    promise = orders["order_estimated_delivery_date"].dt.normalize()
+    delay = arrival - promise
     orders["delay_days"] = delay.dt.days
     orders["is_late"] = orders["delay_days"].gt(0).astype(int)
 
